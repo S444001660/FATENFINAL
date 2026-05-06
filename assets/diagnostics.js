@@ -46,23 +46,9 @@
    */
   async function generateDiagnostics(semesters = [], currentCourses = [], goals = {}) {
     try {
-      const baseUrl = window.AGENT_BASE_URL || 'http://localhost:8000';
-      const token = await (window.UQUAuth?.getToken?.() || Promise.resolve(null));
-
-      const headers = { 'Content-Type': 'application/json' };
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-
-      const res = await fetch(`${baseUrl}/api/diagnostics/analyze`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ semesters, currentCourses, goals })
-      });
-
-      if (!res.ok) throw new Error('فشل تحليل البيانات من الخادم');
-      return await res.json();
+      return await window.UQUCore.api.post('/api/diagnostics/analyze', { semesters, currentCourses, goals });
     } catch (err) {
       console.error('Diagnostics Error:', err);
-      // Return a basic empty structure to prevent UI crash
       return {
         hasSemesterData: false,
         insights: [{ type: 'danger', icon: '❌', text: 'عذراً، فشل الاتصال بمحرك التحليل.' }],
@@ -77,23 +63,10 @@
    */
   async function calcRequiredSGPA(currentGpa, earnedHours, totalPoints, targetGpa, termHours) {
     try {
-      const baseUrl = window.AGENT_BASE_URL || 'http://localhost:8000';
-      const token = await (window.UQUAuth?.getToken?.() || Promise.resolve(null));
-
-      const headers = { 'Content-Type': 'application/json' };
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-
-      const res = await fetch(`${baseUrl}/api/diagnostics/calculate-goal`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ currentGpa, earnedHours, totalPoints, targetGpa, termHours })
-      });
-
-      if (!res.ok) throw new Error('فشل الحساب من الخادم');
-      return await res.json();
+      return await window.UQUCore.api.post('/api/diagnostics/calculate-goal', { currentGpa, earnedHours, totalPoints, targetGpa, termHours });
     } catch (err) {
       console.error('Goal Calc Error:', err);
-      return { needed: 0, feasible: false, impossible: true };
+      return [];
     }
   }
 

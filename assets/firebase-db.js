@@ -291,7 +291,7 @@
 
     try {
       // Try FastAPI backend first; falls back to direct Firestore write.
-      const ok = await window.UQUCore.api.tryPost('/syncProfile', profile);
+      const ok = await window.UQUCore.api.tryPost('/api/sync-profile', profile);
       if (ok) return;
       await _pushProfileDirect(profile);
     } catch (err) {
